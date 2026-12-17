@@ -21,14 +21,16 @@ def main() -> None:
     prices = download_monthly_prices(tickers, config["start_date"], config["end_date"])
     missing = sorted(set(tickers) - set(prices.columns))
     if missing:
-        raise RuntimeError(f"Missing tickers in downloaded data: {missing}")
+        raise RuntimeError(f"Missing tickers: {missing}")
 
     returns = common_monthly_returns(prices)
     monthly, weights = run_walk_forward_backtest(
-        returns[config["assets"]], returns[config["benchmark"]],
+        returns[config["assets"]],
+        returns[config["benchmark"]],
         lookback_months=config["lookback_months"],
         transaction_cost_bps=config["transaction_cost_bps"],
         annual_risk_free_rate=config["annual_risk_free_rate"],
+        constrained_max_weight=config["constrained_max_weight"],
     )
     summary = summarize_returns(monthly, config["annual_risk_free_rate"])
     monthly.to_csv(RESULTS / "monthly_returns.csv")
@@ -47,10 +49,12 @@ def main() -> None:
     print(display.to_string())
     print(f"\nBacktest period: {monthly.index.min().date()} to {monthly.index.max().date()}")
     print(f"Months tested: {len(monthly)}")
+    print(f"Transaction cost: {config['transaction_cost_bps']} bps per one-way turnover")
+    print(f"Constrained single-asset weight cap: {config['constrained_max_weight']:.0%}")
 
 
 def _plot_growth(returns):
-    ax = (1 + returns).cumprod().plot(figsize=(11, 6), linewidth=1.8)
+    ax = (1 + returns).cumprod().plot(figsize=(12, 6), linewidth=1.7)
     ax.set_title("Out-of-Sample Growth of $1")
     ax.set_ylabel("Portfolio value ($)")
     ax.set_xlabel("Date")
@@ -61,7 +65,7 @@ def _plot_growth(returns):
 
 
 def _plot_rolling_volatility(returns):
-    ax = (returns.rolling(12).std() * (12 ** 0.5)).plot(figsize=(11, 6), linewidth=1.5)
+    ax = (returns.rolling(12).std() * (12 ** 0.5)).plot(figsize=(12, 6), linewidth=1.5)
     ax.set_title("Trailing 12-Month Annualized Volatility")
     ax.set_ylabel("Annualized volatility")
     ax.set_xlabel("Date")
@@ -72,12 +76,21 @@ def _plot_rolling_volatility(returns):
 
 
 def _plot_weights(weights, assets):
-    for portfolio in ["Minimum Variance", "Maximum Sharpe"]:
+    portfolios = [
+        "Minimum Variance",
+        "Maximum Sharpe",
+        "Constrained Min Variance",
+        "Constrained Max Sharpe",
+    ]
+    for portfolio in portfolios:
         subset = weights[weights["portfolio"] == portfolio].set_index("date")
-        ax = subset[assets].plot.area(figsize=(11, 6), linewidth=0)
+        ax = subset[assets].plot.area(
+            figsize=(12, 6), linewidth=0, colormap="tab20"
+        )
         ax.set_title(f"Monthly Target Weights: {portfolio}")
         ax.set_ylabel("Portfolio weight")
         ax.set_xlabel("Date")
+        ax.set_ylim(0, 1)
         ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1), fontsize=8)
         ax.grid(alpha=0.2)
         plt.tight_layout()
