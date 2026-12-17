@@ -118,7 +118,7 @@ All generated research outputs are tracked in `results/`:
 │   ├── metrics.py
 │   └── run_research.py
 ├── tests/
-│   └── test_optimization.py
+│   ├── test_optimization.py\n│   ├── test_backtest.py\n│   └── test_concentration.py
 ├── results/
 │   ├── summary_metrics.csv
 │   ├── monthly_returns.csv
