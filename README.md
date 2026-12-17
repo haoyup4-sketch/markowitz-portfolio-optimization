@@ -38,7 +38,7 @@ These are historical backtest observations, not evidence that the strategies wil
 3. At each monthly rebalance, estimate expected returns and the covariance matrix from the preceding **36 months** only.
 4. Construct long-only, fully invested minimum-variance and maximum-Sharpe portfolios.
 5. Repeat the optimizations with a **20% maximum weight per asset**.
-6. Apply each month's target weights to the next out-of-sample month. Transaction costs are charged using one-way turnover at 10 bps.
+6. Apply each month's target weights to the next out-of-sample month. Transaction costs are charged using one-way turnover at 10 bps. The initial holdings are assumed to be equal-weighted, so the first rebalance cost is measured relative to an equal-weight starting portfolio.
 7. Compare the five portfolio strategies with SPY and calculate performance metrics from net monthly returns.
 
 The constrained and unconstrained versions share the same asset universe, estimation window, rebalance schedule, risk-free-rate assumption, and transaction-cost model. The per-asset cap is the main experimental change.
@@ -150,7 +150,7 @@ python -m pytest -q
 python -m src.run_research
 ```
 
-The test suite currently contains four optimizer feasibility and behavior tests. A successful run should report `4 passed`.
+The test suite covers optimizer feasibility and behavior, look-ahead prevention, transaction-cost effects, and portfolio-weight constraints. A successful run should report `7 passed`.
 
 The script downloads market data and writes generated outputs to `results/`. Since the data vendor can revise historical data and the live data window changes over time, future reruns may not reproduce identical figures unless the exact input data snapshot is preserved.
 
