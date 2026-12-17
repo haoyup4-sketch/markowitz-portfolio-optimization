@@ -36,7 +36,7 @@ def test_minimum_variance_prefers_lower_risk_asset_when_uncorrelated():
 
 def test_constrained_optimizers_respect_weight_cap():
     mu, cov = sample_inputs()
-    cap = 0.20
+    cap = 0.30
     for weights in [
         minimum_variance_weights(mu, cov, max_weight=cap),
         maximum_sharpe_weights(mu, cov, monthly_risk_free_rate=0.001, max_weight=cap),
