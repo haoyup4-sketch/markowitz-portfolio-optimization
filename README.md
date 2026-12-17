@@ -72,12 +72,46 @@ Metrics are calculated from monthly net returns in `src/metrics.py`.
 
 The annualized return is an arithmetic annualization, not a CAGR.
 
-## Repository structure
+## Results and visualizations
+
+All generated research outputs are tracked in `results/`:
+
+| File | Description |
+|---|---|
+| `summary_metrics.csv` | Performance summary for all six series |
+| `monthly_returns.csv` | Monthly out-of-sample net returns |
+| `portfolio_weights.csv` | Monthly target portfolio weights |
+| `cumulative_growth.png` | Out-of-sample growth of $1 |
+| `rolling_volatility.png` | Rolling portfolio volatility |
+| `minimum_variance_weights.png` | Unconstrained minimum-variance weights |
+| `maximum_sharpe_weights.png` | Unconstrained maximum-Sharpe weights |
+| `constrained_min_variance_weights.png` | 20%-capped minimum-variance weights |
+| `constrained_max_sharpe_weights.png` | 20%-capped maximum-Sharpe weights |
+
+### Out-of-sample cumulative growth
+
+![Out-of-sample growth of $1](results/cumulative_growth.png)
+
+### Portfolio allocation over time
+
+![Constrained maximum-Sharpe weights](results/constrained_max_sharpe_weights.png)
+
+![Constrained minimum-variance weights](results/constrained_min_variance_weights.png)
+
+![Unconstrained maximum-Sharpe weights](results/maximum_sharpe_weights.png)
+
+![Unconstrained minimum-variance weights](results/minimum_variance_weights.png)
+
+### Repository structure
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── tests.yml
 ├── config.json
 ├── src/
+│   ├── __init__.py
 │   ├── data.py
 │   ├── optimization.py
 │   ├── backtest.py
@@ -86,12 +120,19 @@ The annualized return is an arithmetic annualization, not a CAGR.
 ├── tests/
 │   └── test_optimization.py
 ├── results/
-│   └── summary_metrics.csv
+│   ├── summary_metrics.csv
+│   ├── monthly_returns.csv
+│   ├── portfolio_weights.csv
+│   ├── cumulative_growth.png
+│   ├── rolling_volatility.png
+│   ├── minimum_variance_weights.png
+│   ├── maximum_sharpe_weights.png
+│   ├── constrained_min_variance_weights.png
+│   └── constrained_max_sharpe_weights.png
 ├── requirements.txt
+├── LICENSE
 └── README.md
 ```
-
-The research script also generates monthly returns, portfolio weights, cumulative-growth and rolling-volatility charts, and optimizer weight-allocation charts in `results/`. Those run-specific artifacts are reproducible locally; only the summary metrics snapshot is currently tracked in the repository.
 
 ## Run locally
 
