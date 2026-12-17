@@ -81,6 +81,10 @@ All generated research outputs are tracked in `results/`:
 | `summary_metrics.csv` | Performance summary for all six series |
 | `monthly_returns.csv` | Monthly out-of-sample net returns |
 | `portfolio_weights.csv` | Monthly target portfolio weights |
+| `concentration_monthly.csv` | Monthly HHI, effective asset count, maximum weight, and top-three weight |
+| `concentration_summary.csv` | Mean, median, and maximum concentration metrics by portfolio |
+| `concentration_hhi.png` | HHI over time by portfolio |
+| `effective_number_of_assets.png` | Effective asset count over time by portfolio |
 | `cumulative_growth.png` | Out-of-sample growth of $1 |
 | `rolling_volatility.png` | Rolling portfolio volatility |
 | `minimum_variance_weights.png` | Unconstrained minimum-variance weights |
