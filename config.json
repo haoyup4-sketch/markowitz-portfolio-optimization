@@ -1,0 +1,9 @@
+{
+  "start_date": "2010-01-01",
+  "end_date": null,
+  "lookback_months": 36,
+  "transaction_cost_bps": 10,
+  "annual_risk_free_rate": 0.02,
+  "assets": ["VTI", "VEA", "VWO", "BND", "TLT", "IEF", "LQD", "HYG", "GLD", "VNQ", "DBC", "USMV", "QUAL", "MTUM", "IWM"],
+  "benchmark": "SPY"
+}
