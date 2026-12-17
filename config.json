@@ -4,6 +4,7 @@
   "lookback_months": 36,
   "transaction_cost_bps": 10,
   "annual_risk_free_rate": 0.02,
+  "constrained_max_weight": 0.20,
   "assets": ["VTI", "VEA", "VWO", "BND", "TLT", "IEF", "LQD", "HYG", "GLD", "VNQ", "DBC", "USMV", "QUAL", "MTUM", "IWM"],
   "benchmark": "SPY"
 }
