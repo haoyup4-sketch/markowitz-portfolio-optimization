@@ -31,6 +31,25 @@ Machine-readable figures are in [results/summary_metrics.csv](results/summary_me
 
 These are historical backtest observations, not evidence that the strategies will perform similarly in the future.
 
+### Concentration analysis
+
+The concentration analysis adds a second dimension to the performance comparison: how many assets meaningfully contribute to each portfolio. It reports the Herfindahl-Hirschman Index (HHI), its reciprocal (effective number of assets), the largest individual weight, and the combined weight of the three largest positions.
+
+For the same 124-month out-of-sample period, the local run produced these average concentration statistics:
+
+| Portfolio | Mean HHI | Mean effective number of assets | Mean maximum asset weight |
+|---|---:|---:|---:|
+| Equal Weight | 0.0667 | 15.00 | 6.67% |
+| Minimum Variance | 0.6138 | 1.73 | 73.02% |
+| Maximum Sharpe | 0.5217 | 2.16 | 64.02% |
+| Constrained Min Variance | 0.1787 | 5.61 | 20.00% |
+| Constrained Max Sharpe | 0.1843 | 5.44 | 20.00% |
+
+The unconstrained optimizers were highly concentrated in this sample. The 20% per-asset cap materially reduced concentration: the constrained portfolios held an average effective number of roughly 5.4–5.6 assets, compared with roughly 1.7–2.2 for their unconstrained counterparts. Equal Weight remained the most diversified by construction.
+
+This is a descriptive result for the selected universe and sample, not proof that a particular cap is optimal. Concentration and investment performance are separate dimensions and should be evaluated together.
+
+
 ## Methodology
 
 1. Download monthly adjusted-price data for a diversified ETF universe using `yfinance`.
@@ -74,7 +93,7 @@ The annualized return is an arithmetic annualization, not a CAGR.
 
 ## Results and visualizations
 
-All generated research outputs are tracked in `results/`:
+The research script writes the following generated outputs to `results/`. Commit the generated files to keep the repository's published figures and tables synchronized with the code:
 
 | File | Description |
 |---|---|
@@ -95,6 +114,12 @@ All generated research outputs are tracked in `results/`:
 ### Out-of-sample cumulative growth
 
 ![Out-of-sample growth of $1](results/cumulative_growth.png)
+
+### Concentration over time
+
+![Portfolio HHI over time](results/concentration_hhi.png)
+
+![Effective number of assets over time](results/effective_number_of_assets.png)
 
 ### Portfolio allocation over time
 
@@ -120,15 +145,22 @@ All generated research outputs are tracked in `results/`:
 │   ├── optimization.py
 │   ├── backtest.py
 │   ├── metrics.py
+│   ├── concentration.py
 │   └── run_research.py
 ├── tests/
-│   ├── test_optimization.py\n│   ├── test_backtest.py\n│   └── test_concentration.py
+│   ├── test_optimization.py
+│   ├── test_backtest.py
+│   └── test_concentration.py
 ├── results/
 │   ├── summary_metrics.csv
 │   ├── monthly_returns.csv
 │   ├── portfolio_weights.csv
+│   ├── concentration_monthly.csv
+│   ├── concentration_summary.csv
 │   ├── cumulative_growth.png
 │   ├── rolling_volatility.png
+│   ├── concentration_hhi.png
+│   ├── effective_number_of_assets.png
 │   ├── minimum_variance_weights.png
 │   ├── maximum_sharpe_weights.png
 │   ├── constrained_min_variance_weights.png
@@ -154,7 +186,7 @@ python -m pytest -q
 python -m src.run_research
 ```
 
-The test suite covers optimizer feasibility and behavior, look-ahead prevention, transaction-cost effects, and portfolio-weight constraints. A successful run should report `7 passed`.
+The test suite covers optimizer feasibility and behavior, look-ahead prevention, transaction-cost effects, and portfolio-weight constraints. The continuous-integration workflow runs the full test suite on pushes and pull requests to `main`.
 
 The script downloads market data and writes generated outputs to `results/`. Since the data vendor can revise historical data and the live data window changes over time, future reruns may not reproduce identical figures unless the exact input data snapshot is preserved.
 
