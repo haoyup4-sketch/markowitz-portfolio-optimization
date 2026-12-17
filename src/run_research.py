@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 from .data import download_monthly_prices, common_monthly_returns
 from .backtest import run_walk_forward_backtest
 from .metrics import summarize_returns
+from .concentration import calculate_concentration, summarize_concentration
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,9 +38,15 @@ def main() -> None:
     summary.to_csv(RESULTS / "summary_metrics.csv")
     weights.to_csv(RESULTS / "portfolio_weights.csv", index=False)
 
+    concentration = calculate_concentration(weights)
+    concentration_summary = summarize_concentration(concentration)
+    concentration.to_csv(RESULTS / "concentration_monthly.csv", index=False)
+    concentration_summary.to_csv(RESULTS / "concentration_summary.csv")
+
     _plot_growth(monthly)
     _plot_rolling_volatility(monthly)
     _plot_weights(weights, config["assets"])
+    _plot_concentration(concentration)
 
     print("\nOut-of-sample performance:")
     display = summary.copy()
@@ -74,6 +81,22 @@ def _plot_rolling_volatility(returns):
     plt.savefig(RESULTS / "rolling_volatility.png", dpi=180)
     plt.close()
 
+
+
+def _plot_concentration(concentration):
+    for metric, title, ylabel, filename in [
+        ("hhi", "Portfolio Concentration (Herfindahl-Hirschman Index)", "HHI", "concentration_hhi.png"),
+        ("effective_number_of_assets", "Effective Number of Assets", "Effective assets", "effective_number_of_assets.png"),
+    ]:
+        pivot = concentration.pivot(index="date", columns="portfolio", values=metric)
+        ax = pivot.plot(figsize=(12, 6), linewidth=1.6)
+        ax.set_title(title)
+        ax.set_ylabel(ylabel)
+        ax.set_xlabel("Date")
+        ax.grid(alpha=0.25)
+        plt.tight_layout()
+        plt.savefig(RESULTS / filename, dpi=180)
+        plt.close()
 
 def _plot_weights(weights, assets):
     portfolios = [
