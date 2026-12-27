@@ -1,0 +1,38 @@
+name: Sharpe Ratio Block Bootstrap
+
+on:
+  push:
+    paths:
+      - "bootstrap_sharpe.py"
+      - "results/monthly_returns.csv"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install numpy pandas
+      - name: Run paired circular block bootstrap
+        run: |
+          python bootstrap_sharpe.py | tee results/bootstrap_sharpe.txt
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/bootstrap_sharpe.txt
+          if git diff --cached --quiet; then
+            echo "No result changes to commit."
+          else
+            git commit -m "Add Sharpe bootstrap results"
+            git push
+          fi
