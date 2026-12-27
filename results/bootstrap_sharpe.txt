@@ -1,0 +1,4 @@
+Constrained Max Sharpe: 0.596   Equal Weight: 0.574   difference: 0.022
+block =  3 months   95% interval: [-0.352, 0.383]   share above zero: 54.2%
+block =  6 months   95% interval: [-0.379, 0.388]   share above zero: 55.5%
+block = 12 months   95% interval: [-0.405, 0.398]   share above zero: 57.0%
